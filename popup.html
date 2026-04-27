@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepShield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0b0f;
+      --bg-card:   #0f1117;
+      --bg-raised: #161820;
+      --border:    rgba(255,255,255,0.07);
+      --border-hi: rgba(255,255,255,0.13);
+      --text:      #e8e9f0;
+      --muted:     #6b6d7d;
+      --green:     #22ff88;
+      --red:       #ff3d3d;
+      --amber:     #ffb830;
+      --blue:      #3d8bff;
+      --accent:    #4f6ef7;
+    }
+
+    html, body {
+      width: 360px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ──────────────────────────────── */
+    .header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(79,110,247,0.08) 0%, transparent 60%);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #4f6ef7, #8b5cf6);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(79,110,247,0.35);
+    }
+
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .logo-text span {
+      color: #4f6ef7;
+    }
+
+    .version-tag {
+      font-size: 9px;
+      color: var(--muted);
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Status card ─────────────────────────── */
+    .status-card {
+      margin: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--status-color, var(--muted));
+    }
+
+    .status-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      width: 36px;
+      text-align: center;
+    }
+
+    .status-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--status-color, var(--text));
+      margin-bottom: 2px;
+    }
+
+    .status-sub {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── Model status bar ────────────────────── */
+    .model-bar {
+      margin: 0 16px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .model-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .model-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+    }
+
+    .model-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .model-dot.loading {
+      background: var(--amber);
+      animation: pulse-dot 1.1s ease-in-out infinite;
+    }
+
+    .model-dot.ready {
+      background: var(--green);
+      box-shadow: 0 0 5px var(--green);
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* ── Section label ───────────────────────── */
+    .section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 16px;
+      margin-bottom: 8px;
+    }
+
+    /* ── Stats row ───────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 0 16px 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-value.green { color: var(--green); }
+    .stat-value.red   { color: var(--red); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-value.muted { color: var(--muted); }
+
+    .stat-label {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Results list ────────────────────────── */
+    .results-list {
+      margin: 0 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .results-list::-webkit-scrollbar { width: 3px; }
+    .results-list::-webkit-scrollbar-track { background: transparent; }
+    .results-list::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 99px; }
+
+    .result-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fade-in 0.3s ease forwards;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .result-indicator.real     { background: var(--green); box-shadow: 0 0 5px var(--green); }
+    .result-indicator.fake     { background: var(--red);   box-shadow: 0 0 5px var(--red); }
+    .result-indicator.uncertain{ background: var(--amber); }
+
+    .result-info { flex: 1; min-width: 0; }
+
+    .result-verdict {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .result-verdict.real     { color: var(--green); }
+    .result-verdict.fake     { color: var(--red); }
+    .result-verdict.uncertain{ color: var(--amber); }
+
+    .result-meta {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-score {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* ── Empty state ─────────────────────────── */
+    .empty-state {
+      margin: 0 16px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+      opacity: 0.4;
+    }
+
+    .empty-text {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── Action buttons ──────────────────────── */
+    .actions {
+      margin: 0 16px 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-raised);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-card);
+      border-color: var(--border-hi);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #4f6ef7, #8b5cf6);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(79,110,247,0.3);
+    }
+
+    .btn.primary:hover {
+      box-shadow: 0 4px 18px rgba(79,110,247,0.45);
+    }
+
+    /* ── Footer ──────────────────────────────── */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-left {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .footer-left strong {
+      color: rgba(255,255,255,0.35);
+    }
+
+    .risk-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 4px 10px;
+    }
+
+    .risk-label {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .risk-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* ── Scanning animation overlay ──────────── */
+    .scanning-anim {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Confidence bar ──────────────────────── */
+    .conf-bar-wrapper {
+      margin-top: 5px;
+    }
+
+    .conf-bar-bg {
+      height: 3px;
+      background: var(--bg-raised);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .conf-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    .conf-bar-fill.real     { background: var(--green); }
+    .conf-bar-fill.fake     { background: var(--red); }
+    .conf-bar-fill.uncertain{ background: var(--amber); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🛡</div>
+      <div>
+        <div class="logo-text">Deep<span>Shield</span></div>
+      </div>
+    </div>
+    <div class="version-tag">v1.0.0</div>
+  </div>
+
+  <!-- Main status -->
+  <div class="status-card" id="statusCard" style="--status-color: #6b6d7d;">
+    <div class="status-icon" id="statusIcon">🔍</div>
+    <div class="status-info">
+      <div class="status-title" id="statusTitle">Initializing…</div>
+      <div class="status-sub" id="statusSub">Loading AI model from HuggingFace</div>
+    </div>
+  </div>
+
+  <!-- Model status -->
+  <div class="model-bar">
+    <div class="model-label">AI Model</div>
+    <div class="model-status">
+      <div class="model-dot loading" id="modelDot"></div>
+      <span id="modelStatusText" style="color: var(--amber);">Loading ViT model…</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="section-label">Current Page</div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-value muted" id="statVideos">0</div>
+      <div class="stat-label">Videos</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value green" id="statReal">0</div>
+      <div class="stat-label">Authentic</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value red" id="statFake">0</div>
+      <div class="stat-label">Deepfake</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="section-label">Scan Results</div>
+  <div id="resultsList">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📹</div>
+      <div class="empty-text">No videos scanned yet.<br/>Navigate to a page with videos<br/>to begin detection.</div>
+    </div>
+    <div class="results-list" id="resultsContainer" style="display:none;"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn" id="btnRescan">↺ Rescan</button>
+    <button class="btn primary" id="btnScan">⚡ Scan Now</button>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">
+      <strong>Model</strong> onnx-community/Deep-Fake-Detector-v2<br/>
+      Vision Transformer · Client-side inference
+    </div>
+    <div class="risk-badge">
+      <span class="risk-label">Risk</span>
+      <span class="risk-value" id="riskScore">—</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

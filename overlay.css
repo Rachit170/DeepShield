@@ -1,0 +1,137 @@
+/* DeepShield Overlay Styles */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap');
+
+.deepshield-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.deepshield-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2147483647;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 6px;
+  padding: 6px 10px 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.08);
+  animation: deepshield-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  white-space: nowrap;
+  max-width: 200px;
+}
+
+.deepshield-badge.scanning {
+  background: rgba(20, 20, 30, 0.85);
+  color: rgba(180, 180, 200, 0.9);
+  border: 1px solid rgba(100, 100, 140, 0.3);
+}
+
+.deepshield-badge.real {
+  background: rgba(0, 18, 12, 0.88);
+  color: #22ff88;
+  border: 1px solid rgba(34, 255, 136, 0.3);
+}
+
+.deepshield-badge.fake {
+  background: rgba(22, 0, 0, 0.88);
+  color: #ff3d3d;
+  border: 1px solid rgba(255, 61, 61, 0.3);
+}
+
+.deepshield-badge.uncertain {
+  background: rgba(20, 14, 0, 0.88);
+  color: #ffb830;
+  border: 1px solid rgba(255, 184, 48, 0.3);
+}
+
+.deepshield-badge .ds-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.deepshield-badge.scanning .ds-dot {
+  background: rgba(180, 180, 200, 0.7);
+  animation: deepshield-pulse 1.2s ease-in-out infinite;
+}
+
+.deepshield-badge.real .ds-dot {
+  background: #22ff88;
+  box-shadow: 0 0 6px #22ff88;
+}
+
+.deepshield-badge.fake .ds-dot {
+  background: #ff3d3d;
+  box-shadow: 0 0 6px #ff3d3d;
+  animation: deepshield-pulse-red 1.5s ease-in-out infinite;
+}
+
+.deepshield-badge.uncertain .ds-dot {
+  background: #ffb830;
+  box-shadow: 0 0 6px #ffb830;
+}
+
+.deepshield-badge .ds-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.deepshield-badge .ds-score {
+  opacity: 0.75;
+  font-size: 10px;
+  margin-left: 2px;
+}
+
+@keyframes deepshield-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes deepshield-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes deepshield-pulse-red {
+  0%, 100% { box-shadow: 0 0 4px #ff3d3d; }
+  50% { box-shadow: 0 0 10px #ff3d3d, 0 0 20px rgba(255,61,61,0.3); }
+}
+
+/* Scan line effect for fake videos */
+.deepshield-scanline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483646;
+  border-radius: inherit;
+  border: 2px solid rgba(255, 61, 61, 0.5);
+  animation: deepshield-border-pulse 2s ease-in-out infinite;
+  display: none;
+}
+
+.deepshield-scanline.active {
+  display: block;
+}
+
+@keyframes deepshield-border-pulse {
+  0%, 100% { border-color: rgba(255, 61, 61, 0.3); }
+  50% { border-color: rgba(255, 61, 61, 0.7); }
+}
